@@ -15,11 +15,25 @@ export default function Appointment() {
   const [submitted, setSubmitted] = useState(false);
 
   // বাংলা: Form Submit হলে এই Function কাজ করবে
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // বাংলা: ফর্মের তথ্য n8n-এ পাঠানো হচ্ছে
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data: Record<string, string> = {};
+    formData.forEach((value, key) => { data[key] = String(value); });
 
-    // বাংলা: আপাতত Demo Confirmation দেখানো হচ্ছে
-    setSubmitted(true);
+    try {
+      const res = await fetch("https://python-occupation-professional-arlington.trycloudflare.com/webhook-test/name", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setSubmitted(true);
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong. Please try again.");
+    }
   };
 
   return (
